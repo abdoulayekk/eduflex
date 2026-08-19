@@ -1,0 +1,28 @@
+{% extends 'complaints/base.html' %}
+{% block title %}Complaints Board{% endblock %}
+{% block content %}
+<h4 class="mb-3">Answered Complaints</h4>
+<p class="text-muted">Everyone can read teachers' answers here. Student identities stay private unless you're logged in as a teacher.</p>
+
+<div class="row g-3">
+    {% for complaint in answered %}
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <span class="badge badge-answered mb-2 align-self-start">Answered</span>
+            <h6 class="mb-1">{{ complaint.title }}</h6>
+            {% if can_see_names %}
+                <p class="small text-muted mb-1"><strong>Student:</strong> {{ complaint.student.get_full_name|default:complaint.student.username }}</p>
+            {% else %}
+                <p class="small text-muted mb-1"><strong>Student:</strong> Anonymous</p>
+            {% endif %}
+            <p class="small mb-2">{{ complaint.description|truncatewords:20 }}</p>
+            <div class="bg-light rounded p-2 small">
+                <strong>Teacher's response:</strong> {{ complaint.response.text }}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">No complaints have been answered yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

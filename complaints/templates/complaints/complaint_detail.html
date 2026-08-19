@@ -1,0 +1,45 @@
+{% extends 'complaints/base.html' %}
+{% block title %}{{ complaint.title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <h4 class="mb-1">{{ complaint.title }}</h4>
+                {% if complaint.status == 'answered' %}
+                    <span class="badge badge-answered">Answered</span>
+                {% else %}
+                    <span class="badge badge-pending">Pending</span>
+                {% endif %}
+            </div>
+            {% if can_see_names %}
+                <p class="text-muted small mb-2"><strong>Student:</strong> {{ complaint.student.get_full_name|default:complaint.student.username }}</p>
+            {% endif %}
+            <p>{{ complaint.description }}</p>
+            <p class="text-muted small mb-0">Submitted {{ complaint.created_at|date:"M d, Y H:i" }}</p>
+        </div>
+
+        {% if complaint.response %}
+        <div class="card p-4 mb-4">
+            <h5>Teacher's Response</h5>
+            <p class="mb-1">{{ complaint.response.text }}</p>
+            <p class="text-muted small mb-0">Answered {{ complaint.response.created_at|date:"M d, Y H:i" }}</p>
+        </div>
+        {% endif %}
+
+        {% if form %}
+        <div class="card p-4">
+            <h5 class="mb-3">{% if complaint.response %}Edit your response{% else %}Write a response{% endif %}</h5>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    {{ form.text }}
+                </div>
+                <button type="submit" class="btn btn-purple">{% if complaint.response %}Update Response{% else %}Post Response{% endif %}</button>
+                <a href="{% url 'teacher_dashboard' %}" class="btn btn-outline-secondary">Back to dashboard</a>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'complaints/base.html' %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+<h4 class="mb-3">Pending Complaints <span class="badge bg-warning text-dark">{{ pending|length }}</span></h4>
+<div class="row g-3 mb-5">
+    {% for complaint in pending %}
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h6 class="mb-1">{{ complaint.title }}</h6>
+            <p class="text-muted small mb-2">{{ complaint.description|truncatewords:25 }}</p>
+            <p class="small mb-2"><strong>Student:</strong> {{ complaint.student.get_full_name|default:complaint.student.username }}</p>
+            <a href="{% url 'complaint_respond' complaint.pk %}" class="btn btn-purple btn-sm">Respond</a>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">No pending complaints. Great job!</p>
+    {% endfor %}
+</div>
+
+<h4 class="mb-3">Answered Complaints</h4>
+<div class="row g-3">
+    {% for complaint in answered %}
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <span class="badge badge-answered mb-2 align-self-start">Answered</span>
+            <h6 class="mb-1">{{ complaint.title }}</h6>
+            <p class="small mb-1"><strong>Student:</strong> {{ complaint.student.get_full_name|default:complaint.student.username }}</p>
+            <p class="text-muted small mb-2">{{ complaint.response.text|truncatewords:20 }}</p>
+            <a href="{% url 'complaint_respond' complaint.pk %}" class="btn btn-outline-secondary btn-sm">Edit response</a>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">No complaints answered yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
